@@ -1,2 +1,21 @@
 # Homelab-Infrastructure
-My homelab setup 
+# My homelab setup 
+
+## Hardware
+- Dell Optiplex
+- Raspberry pi
+- Unifi Express 7
+- Unifi Unified Cloud Gateway
+- U7 Pro
+- 2x U7 Lite
+- Admin PC
+
+## Infrastructure
+### Local DNS
+- Raspberry Pi running Pihole
+### Reverse Proxy Manager
+- nginx reverse proxy manager
+### Cloud hosting
+- immich photo backup
+### intranet homepage
+- fum page for my family to view
