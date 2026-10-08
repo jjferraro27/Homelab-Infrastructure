@@ -22,29 +22,30 @@
 ### intranet homepage
 - fum page for my family to view
 
-┌───────────────────────────────┐        ┌───────────────────────────────┐
-│            SITE A             │        │            SITE B             │
-└───────────────────────────────┘        └───────────────────────────────┘
+flowchart LR
+    %% SITE A
+    subgraph SiteA[Site A]
+        LAN_A[LAN A<br/>(Trusted)]
+        Work_A[Work A<br/>(Semi-trusted)]
+        Guest_A[Guest A<br/>(Untrusted)]
+        IoT_A[IoT A<br/>(Untrusted)]
 
-        ┌──────────────┐                            ┌───────────────┐
-        │    LAN A     │──────────────────────────▶│    LAN B       │
-        │   Trusted    │◀──────────────────────────│   Trusted      │
-        └──────┬───────┘        WireGuard Tunnel    └──────┬────────┘
-               │                                           │
-               │                                           │
-        ┌──────▼───────┐                           ┌──────▼───────┐
-        │   Work A     │                           │   Work B     │
-        │ Semi‑trusted │                           │ Semi‑trusted │
-        └──────┬───────┘                           └──────┬───────┘
-               │                                           │
-               │                                           │
-        ┌──────▼───────┐                           ┌──────▼───────┐
-        │   Guest A    │                           │   Guest B    │
-        │  Untrusted   │                           │  Untrusted   │
-        └──────┬───────┘                           └──────┬───────┘
-               │                                           │
-               │                                           │
-        ┌──────▼───────┐                           ┌──────▼───────┐
-        │    IoT A     │                           │    IoT B     │
-        │  Untrusted   │                           │  Untrusted   │
-        └──────────────┘                           └──────────────┘
+        LAN_A --> Work_A
+        LAN_A --> Guest_A
+        LAN_A --> IoT_A
+    end
+
+    %% SITE B
+    subgraph SiteB[Site B]
+        LAN_B[LAN B<br/>(Trusted)]
+        Work_B[Work B<br/>(Semi-trusted)]
+        Guest_B[Guest B<br/>(Untrusted)]
+        IoT_B[IoT B<br/>(Untrusted)]
+
+        LAN_B --> Work_B
+        LAN_B --> Guest_B
+        LAN_B --> IoT_B
+    end
+
+    %% WireGuard Tunnel (LAN only)
+    LAN_A <--> |WireGuard Tunnel| LAN_B
