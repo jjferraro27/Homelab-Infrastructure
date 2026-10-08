@@ -1,7 +1,6 @@
-```mermaid
 flowchart LR
     %% SITE A
-    subgraph SiteA [Site A]
+    subgraph SiteA[Site A]
         LAN_A[LAN A (Trusted)]
         Work_A[Work A (Semi-trusted)]
         Guest_A[Guest A (Untrusted)]
