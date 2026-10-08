@@ -1,4 +1,4 @@
-```Mermaid
+```mermaid
 flowchart LR
     %% SITE A
     subgraph SiteA[Site A]
