@@ -1,4 +1,4 @@
-\\\mermaid(
+```mermaid
 flowchart LR
     %% SITE A
     subgraph SiteA[Site A]
@@ -26,4 +26,3 @@ flowchart LR
 
     %% WireGuard Tunnel (LAN only)
     LAN_A <--> |WireGuard Tunnel| LAN_B
-)\\\
