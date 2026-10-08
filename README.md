@@ -11,6 +11,8 @@
 - Admin PC
 
 ## Infrastructure
+### Site-to-Site VPN
+- Wireguard
 ### Local DNS
 - Raspberry Pi running Pihole
 ### Reverse Proxy Manager
