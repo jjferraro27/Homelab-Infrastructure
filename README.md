@@ -16,8 +16,8 @@
 ### Local DNS
 - Raspberry Pi running Pihole
 ### Reverse Proxy Manager
-- nginx reverse proxy manager
+- nginx reverse proxy manager and SSL
 ### Cloud hosting
 - immich photo backup
 ### intranet homepage
-- fum page for my family to view
+- fum page for my family to read which is updated with random stories by a local LLM.
