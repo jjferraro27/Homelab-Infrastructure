@@ -21,3 +21,6 @@
 - immich photo backup
 ### intranet homepage
 - fum page for my family to read which is updated with random stories by a local LLM.
+
+## Network Map
+![Network Map](Docs/Network Map 10.9.26.drawio.png)
