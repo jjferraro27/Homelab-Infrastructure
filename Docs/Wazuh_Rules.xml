@@ -1,0 +1,45 @@
+<!-- Local rules -->
+
+<!-- Modify it at your will. -->
+<!-- Copyright (C) 2015, Wazuh Inc. -->
+
+<!-- Example -->
+<group name="local,syslog,sshd,">
+
+  <!--
+  Dec 10 01:02:02 host sshd[1234]: Failed none for root from 1.1.1.1 port 1066 ssh2
+  -->
+  <rule id="100001" level="5">
+    <if_sid>5716</if_sid>
+    <srcip>1.1.1.1</srcip>
+    <description>sshd: authentication failed from IP 1.1.1.1.</description>
+    <group>authentication_failed,pci_dss_10.2.4,pci_dss_10.2.5,</group>
+  </rule>
+
+</group>
+<group name="sysmon,sysmon_eid11_detections,windows,">
+  <rule id="92213" level="0" overwrite="yes">
+    <if_group>sysmon_event_11</if_group>
+
+    <!-- Suspicious Temp file -->
+    <field name="data.win.eventdata.targetFilename" type="pcre2">
+      (?i)[c-z]:\\\\Users\\\\.+\\\\AppData\\\\Local\\\\Temp\\\\.+\.(exe|com|dll|vbs|js|bat|cmd|pif|wsh|ps1|msi|vbe)
+    </field>
+
+    <!-- Steam image required -->
+    <field name="data.win.eventdata.image" type="pcre2">(?i)steam</field>
+
+    <!-- MEI folder required -->
+    <field name="data.win.eventdata.targetFilename" type="pcre2">(?i)_MEI</field>
+
+    <description>Override 92213 only when Steam drops MEI files in Temp</description>
+  </rule>
+</group>
+<group name="local_rules">
+  <rule id="100015" level="15">
+    <if_group>sysmon_event1</if_group>
+    <regex>cmd\.exe.*whoami</regex>
+    <description>CMD executed whoami</description>
+    <group>cmd,whoami,sysmon,process_creation</group>
+  </rule>
+</group>
