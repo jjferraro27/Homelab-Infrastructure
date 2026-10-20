@@ -1,0 +1,9 @@
+#Deletes logs based on rule id
+POST wazuh-alerts-*/_delete_by_query
+{
+  "query": {
+    "term": {
+      "rule.id": "100015"
+    }
+  }
+}
