@@ -5,9 +5,9 @@ After setting up my gateway/AP and access point, it was abundantly clear that ou
 
 I was later gifted a mini computer from a friend that was originally repurposed as another location to store files,and later became a cloud photo backup solution. Then I bought my first Raspberry Pi and installed Pihole as my DNS filter and quickly realized I wanted more meaningful data, prompting the installation of Suricata with the intent of enriching my DNS data to better understand what my devices are communicating with on the Internet. Without any organization, structure or searchability, Wazuh became the next logical addition to my tech stack. This has allowed me to build detection rules using Enterprise applicable strategies. 
 
-This Home-lab experience has enabled me to help increase my and my families security posture by deploying segmentation, preventing 
-# Homelab-Infrastructure
-# My homelab setup 
+This Home-lab experience has enabled me to help increase my and my families security posture by deploying segmentation, adding preventative solutions, and increasing visibility. 
+
+# Homelab-Infrastructure 
 
 ## Hardware
 - Dell Optiplex
