@@ -1,0 +1,2 @@
+DeviceFileEvents
+| Where InitatingProcessFileName in~ (
