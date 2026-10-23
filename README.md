@@ -3,7 +3,7 @@
 
 After setting up my gateway/AP and access point, it was abundantly clear that our network hygeine was in desperate need of a cleanup. First creating a seperate network for our IoT devices and creating firewall exceptions so that only necessary services can connect with specific devices on the trusted network. Next, placing all corporate work devices in our house on their own isolated network for cleanliness because 3 of us were working from home at the time.
 
-I was later gifted a mini computer from a friend that 
+I was later gifted a mini computer from a friend that was originally repurposed as another location to store files, and then became a 
 # Homelab-Infrastructure
 # My homelab setup 
 
@@ -18,15 +18,17 @@ I was later gifted a mini computer from a friend that
 
 ## Infrastructure
 ### Site-to-Site VPN
-- Wireguard
-### Local DNS
-- Raspberry Pi running Pihole
-### Reverse Proxy Manager
-- nginx reverse proxy manager and SSL
-### Cloud hosting
-- immich photo backup
-### intranet homepage
-- fum page for my family to read which is updated with random stories by a local LLM.
+- Wireguard via Unifi controler
+### Raspberry Pi
+- Pihole for DNS filtering.
+- Suricata to enrich and categorize DNS data
+### Dell Optiplex
+- Nginx Reverse Proxy Manager and self-signed SSL
+- Wazuh EDR & SIEM
+- Netdata Cloud
+- Immich photo storage
+- intranet homepage
+  - fum page for my family to read which is updated with random stories by a local LLM.
 
 ## Network Map
 ![Network Map](Docs/Network-Map-10.9.26.drawio.png)
