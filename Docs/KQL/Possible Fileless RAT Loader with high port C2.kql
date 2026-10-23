@@ -1,0 +1,32 @@
+Let SuspiciousProcesses =
+DeviceProcessEvents
+  | where Timestamp > ago
+  | where ProcessCommandLine has_any (
+    "FromBase64String",
+    "GZipStream",
+    "DeflateStream",
+    "Assembly.Load",
+    "Invoke-Expression",
+    "DownloadString",
+)
+SuspiciousProcesses
+  | join kind=inner (
+      DeviceNetworkEvents
+      | where Timestamp > ago(1h)
+      | where RemotePort in (56001,56002,56003)
+      | project 
+        DeviceId,
+        InitiatingProcessUniqueId,
+        RemoteIP,
+        RemotPort,
+) on DeviceId
+  | where ProcessUniqueId == InitiatingProcessUniqueId
+  | project 
+    Timestamp,
+    DeviceId,
+    DeviceName,
+    ReportId,
+    FileName,
+    ProcessCommandLine,
+    RemoteIP,
+    RemotePort
