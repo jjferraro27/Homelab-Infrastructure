@@ -1,0 +1,28 @@
+DeviceFileEvents
+| where Timestamp > ago(1h)
+| where FileName =~ "termsrv.dll"
+| where ActionType in (
+    "FileModified",
+    "FileRenamed",
+    "FileDeleted",
+    "FileCreated"
+)
+| where InitiatingProcessFileName !in (
+    "trustedinstaller.exe"
+    "tiworker.exe"
+    "wuaucltcore.exe"
+    "MoUsoCoreWorker.exe",
+    "MoUsoCore.exe"
+    "poqexec.exe"
+)
+    and FolderPath startswith @"C:\Windows\"
+| Project 
+    Timestamp,
+    DeviceId,
+    DeviceName,
+    ReportId,
+    FileName,
+    FolderPath,
+    ActionType,
+    InitiatingProcessFileName,
+    InitiatingProcessCommandLine
