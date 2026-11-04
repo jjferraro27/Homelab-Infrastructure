@@ -1,0 +1,269 @@
+Immich Migration: OptiPlex → Proxmox Ubuntu VM
+Overview
+
+Migrated an existing Immich instance from a physical OptiPlex server to a new Ubuntu VM running on Proxmox.
+
+Source
+OptiPlex Ubuntu server
+Immich running in Docker Compose
+Media stored on:
+/mnt/raid/immich-uploads/upload
+
+External library mounted from:
+/mnt/raid/immich-libraries
+
+Destination
+Proxmox VM
+Ubuntu Server
+Docker Engine + Docker Compose
+1.5 TB virtual disk allocated from tank
+Storage Configuration
+Expand Ubuntu Filesystem
+
+Ubuntu initially installed with only a 100 GB root volume despite a 1.5 TB virtual disk.
+
+Verified:
+
+Shell
+sudo vgs
+
+Output showed:
+
+Plain Text
+VSize 1.46T
+VFree 1.36T
+
+Expanded the root logical volume:
+
+Shell
+sudo lvextend -l +100%FREE /dev/mapper/ubuntu--vg-ubuntu--lv
+sudo resize2fs /dev/mapper/ubuntu--vg-ubuntu--lv
+
+Verified:
+
+Shell
+df -h /
+
+Result:
+
+Plain Text
+~1.5T available to Ubuntu
+Docker Installation
+
+Installed Docker Engine and Docker Compose Plugin.
+
+Verified:
+
+Shell
+docker --version
+docker compose version
+New Immich Deployment
+
+Created directories:
+
+Shell
+sudo mkdir -p /srv/immich/library
+sudo mkdir -p /srv/immich/postgres
+sudo mkdir -p /opt/immich
+
+Directory layout:
+
+Plain Text
+/opt/immich
+├── docker-compose.yml
+└── .env
+ 
+/srv/immich/library
+├── backups
+├── encoded-video
+├── library
+├── profile
+├── thumbs
+└── upload
+ 
+/srv/immich/postgres
+└── PostgreSQL database files
+Database Migration
+Backup Location on Source
+Plain Text
+/mnt/raid/immich-uploads/upload/backups
+ 
+
+Example backup:
+
+Plain Text
+immich-db-backup-20261104T020000-v3.3.5-pg14.19.sql.gz
+Initial Restore Attempt
+
+Initial restore appeared successful but restored only schema.
+
+Symptoms:
+
+SQL
+SELECT count(*) FROM asset;
+
+returned:
+
+Plain Text
+0
+
+And:
+
+SQL
+SELECT count(*) FROM "user";
+
+returned:
+
+Plain Text
+1
+
+This indicated that only the freshly-created admin user existed.
+
+Correct Restore Procedure
+
+The restore must follow Immich's documented process.
+
+Shutdown stack:
+
+Shell
+docker compose down -v
+
+Remove database files:
+
+Shell
+sudo rm -rf /srv/immich/postgres/*
+
+Create containers:
+
+Shell
+docker compose create
+
+Start PostgreSQL only:
+
+Shell
+docker compose up -d database
+
+Restore database:
+
+Shell
+gunzip --stdout immich-db-backup-20261104T020000-v3.3.5-pg14.19.sql.gz \
+| sed "s/SELECT pg_catalog.set_config('search_path', '', false);/SELECT pg_catalog.set_config('search_path', 'public, pg_catalog', true);/g" \
+| docker exec -i immich_postgres psql \
+--dbname=immich \
+--username=postgres \
+--single-transaction \
+--set ON_ERROR_STOP=on
+
+Then:
+
+Shell
+docker compose up -d
+
+Result:
+
+✅ Users restored
+
+✅ Albums restored
+
+✅ Faces restored
+
+✅ Settings restored
+
+✅ Memories restored
+
+Media Migration
+Source Path
+Plain Text
+/mnt/raid/immich-uploads/upload
+
+Contents:
+
+Plain Text
+backups
+encoded-video
+library
+profile
+thumbs
+upload
+Destination Path
+Plain Text
+/srv/immich/library
+Rsync Migration
+
+Initial attempt failed due to permissions.
+
+Error:
+
+Plain Text
+Permission denied
+Operation not permitted
+
+Cause:
+
+Plain Text
+/srv/immich/library
+
+was owned by root.
+
+Fix:
+
+Shell
+sudo chown -R jakej:jakej /srv/immich/library
+
+Migration command:
+
+Shell
+rsync -avhP \
+--no-perms \
+--no-owner \
+--no-group \
+/mnt/raid/immich-uploads/upload/ \
+jakej@192.168.20.207:/srv/immich/library/
+Immich Container Names
+
+Compose services:
+
+Plain Text
+database
+redis
+immich-server
+immich-machine-learning
+
+Container names:
+
+Plain Text
+immich_postgres
+immich_redis
+immich_server
+immich_machine_learning
+Useful Validation Commands
+
+Check database tables:
+
+Shell
+docker exec -it immich_postgres psql -U postgres -d immich -c '\dt'
+
+Count users:
+
+Shell
+docker exec -it immich_postgres psql -U postgres -d immich -c 'SELECT count(*) FROM "user";'
+
+Count albums:
+
+Shell
+docker exec -it immich_postgres psql -U postgres -d immich -c 'SELECT count(*) FROM album;'
+
+Count assets:
+
+Shell
+docker exec -it immich_postgres psql -U postgres -d immich -c 'SELECT count(*) FROM asset;'
+Lessons Learned
+Expanding Ubuntu's LVM after installation was required to use the full 1.5 TB disk.
+Restoring an Immich database is not the same as importing a generic PostgreSQL dump.
+The official Immich restore procedure must be followed.
+Validate restores by checking:
+SQL
+SELECT count(*) FROM asset;
+Copy media only after database restoration succeeds.
+Keep the old server online until the new server is fully verified.
+External libraries can be migrated later and optionally ingested into Immich for a simpler single-library setup.
