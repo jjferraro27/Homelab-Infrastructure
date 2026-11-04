@@ -1,0 +1,124 @@
+SSH Key Authentication Setup
+Goal
+
+Configure passwordless SSH authentication from the Windows management workstation to Proxmox and Linux VMs using a single Ed25519 SSH key protected with a passphrase and managed by the Windows SSH Agent.
+
+1. Generate an Ed25519 Key Pair
+
+On the Windows management workstation:
+
+PowerShell
+ssh-keygen -t ed25519 -C "jake-management-pc"
+ 
+
+This creates:
+
+Plain Text
+C:\Users\<username>\.ssh\id_ed25519
+C:\Users\<username>\.ssh\id_ed25519.pub
+id_ed25519 = Private key (never share)
+id_ed25519.pub = Public key (installed on servers)
+
+A passphrase was configured to protect the private key.
+
+2. Enable the Windows SSH Agent
+
+Configure the OpenSSH Agent to start automatically:
+
+PowerShell
+Get-Service ssh-agent | Set-Service -StartupType Automatic
+Start-Service ssh-agent
+
+Load the private key:
+
+PowerShell
+ssh-add $env:USERPROFILE\.ssh\id_ed25519
+
+Enter the passphrase once.
+
+Verify the key is loaded:
+
+PowerShell
+ssh-add -l
+3. Install the Public Key on Servers
+
+Display the public key:
+
+PowerShell
+type $env:USERPROFILE\.ssh\id_ed25519.pub
+
+Copy the entire output.
+
+On each Linux server/VM:
+
+Shell
+mkdir -p ~/.ssh
+chmod 700 ~/.ssh
+nano ~/.ssh/authorized_keys
+
+Paste the public key into authorized_keys.
+
+Set permissions:
+
+Shell
+chmod 600 ~/.ssh/authorized_keys
+4. Configure SSH Host Aliases
+
+Create or edit:
+
+Plain Text
+C:\Users\<username>\.ssh\config
+
+Example:
+
+Plain Text
+Host proxmox
+HostName 192.168.30.10
+User root
+ 
+Host immich
+HostName 192.168.30.20
+User jake
+ 
+Host docker
+HostName 192.168.30.30
+User jake
+5. Connect Using Aliases
+
+Instead of:
+
+PowerShell
+ssh root@192.168.30.10
+
+Use:
+
+PowerShell
+ssh proxmox
+
+or:
+
+PowerShell
+ssh immich
+Authentication Flow
+User signs into Windows.
+SSH key is added to the SSH Agent.
+Passphrase is entered once.
+All subsequent SSH connections automatically use the loaded key.
+Linux account passwords are no longer required for SSH login.
+sudo still requires the Linux account password.
+Homelab Standard
+One Ed25519 SSH key pair
+One public key installed on all servers and VMs
+Windows OpenSSH Agent enabled
+SSH aliases configured in ~/.ssh/config
+Passphrase-protected private key
+Passwordless SSH login
+sudo authentication remains enabled
+Daily Workflow
+PowerShell
+ssh proxmox
+ssh immich
+ssh docker
+ 
+
+No IP addresses, no SSH passwords, and only one passphrase entry per Windows session.
