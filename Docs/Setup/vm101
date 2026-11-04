@@ -1,0 +1,281 @@
+Ubuntu VM Build and Nginx Proxy Manager Deployment
+Overview
+
+Built a dedicated Ubuntu Server VM in Proxmox to host Nginx Proxy Manager (NPM) and centralize internal reverse proxy services.
+
+VM Creation
+Initial Resources
+
+Configured VM with:
+
+2 vCPU
+1 GB RAM
+13 GB disk
+
+Ubuntu Server installed successfully, although 2 GB+ RAM is recommended for a smoother installation experience.
+
+Ubuntu Installation
+
+During installation:
+
+Used DHCP networking
+Enabled OpenSSH Server
+Completed standard Ubuntu Server install
+
+Verified network connectivity and received a DHCP address from the local network.
+
+SSH Configuration
+Add Existing SSH Public Key
+
+Created SSH directory:
+
+Shell
+mkdir -p ~/.ssh
+chmod 700 ~/.ssh
+
+Added existing public key to:
+
+Shell
+~/.ssh/authorized_keys
+
+Applied permissions:
+
+Shell
+chmod 600 ~/.ssh/authorized_keys
+
+Verified SSH service:
+
+Shell
+sudo systemctl status ssh
+Windows SSH Client Configuration
+
+On the Windows management workstation:
+
+Opened SSH config:
+
+PowerShell
+notepad $env:USERPROFILE\.ssh\config
+
+Added host entry:
+
+Plain Text
+Host management
+HostName 192.168.20.xxx
+User jakej
+IdentityFile ~/.ssh/id_ed25519
+
+Result:
+
+PowerShell
+ssh management
+
+connects directly without specifying username or IP.
+
+System Updates
+
+Updated Ubuntu:
+
+Shell
+sudo apt update
+sudo apt full-upgrade -y
+sudo reboot
+Docker Installation
+
+Installed Docker using the official installation script:
+
+Shell
+curl -fsSL https://get.docker.com | sudo sh
+
+Verified installation:
+
+Shell
+docker --version
+Docker Permissions
+
+Added user to docker group:
+
+Shell
+sudo usermod -aG docker $USER
+
+Reloaded group membership:
+
+Shell
+newgrp docker
+
+Verified:
+
+Shell
+docker ps
+
+runs without sudo.
+
+Directory Structure
+
+Created Docker project structure:
+
+Shell
+mkdir -p ~/docker/nginx-proxy-manager
+cd ~/docker/nginx-proxy-manager
+
+Resulting layout:
+
+Plain Text
+/home/jakej/docker/
+└── nginx-proxy-manager/
+Nginx Proxy Manager Deployment
+
+Created:
+
+Shell
+nano compose.yml
+
+Contents:
+
+YAML
+services:
+npm:
+image: 'jc21/nginx-proxy-manager:latest'
+restart: unless-stopped
+ports:
+- '80:80'
+- '81:81'
+- '443:443'
+volumes:
+- ./data:/data
+- ./letsencrypt:/etc/letsencrypt
+
+Started container:
+
+Shell
+docker compose up -d
+
+Verified:
+
+Shell
+docker ps
+Initial NPM Access
+
+Accessed NPM:
+
+Plain Text
+http://<NPM-IP>:81
+
+Changed default credentials after login.
+
+DNS and Reverse Proxy Troubleshooting
+Initial Configuration
+
+Pi-hole DNS entry:
+
+Plain Text
+immich2.lan -> 192.168.20.207
+
+NPM Proxy Host:
+
+Plain Text
+Domain:
+immich2.lan
+ 
+Forward Host:
+192.168.20.207
+ 
+Forward Port:
+2283
+
+Result:
+
+Direct IP worked
+DNS resolved correctly
+Reverse proxy did not work
+Root Cause
+
+DNS was pointing directly at the backend application.
+
+Traffic flow:
+
+Plain Text
+Browser
+↓
+192.168.20.207
+↓
+Immich
+
+NPM never received the request.
+
+Correct Configuration
+
+Updated Pi-hole entry:
+
+Plain Text
+immich2.lan -> <NPM-IP>
+
+Traffic flow became:
+
+Plain Text
+Browser
+↓
+immich2.lan
+↓
+Nginx Proxy Manager
+↓
+192.168.20.207:2283
+↓
+Immich
+
+After updating DNS, reverse proxy functioned correctly.
+
+Reverse Proxy Design Principle
+
+All internal DNS records should point to the NPM server:
+
+Plain Text
+immich.lan -> NPM-IP
+jellyfin.lan -> NPM-IP
+dashboard.lan -> NPM-IP
+npm.lan -> NPM-IP
+wazuh.lan -> NPM-IP
+
+NPM then forwards requests to their actual backend services.
+
+Example:
+
+Plain Text
+immich.lan
+↓
+NPM
+↓
+192.168.20.207:2283
+Storage Check
+
+Checked storage usage:
+
+Shell
+df -h
+
+Current usage:
+
+Plain Text
+Filesystem Size Used Avail
+/dev/dm-0 9.8G 7.2G 2.1G
+
+Remaining space:
+
+Plain Text
+~2.1 GB free
+
+Recommended future expansion:
+
+20 GB minimum for NPM VM
+Larger if additional applications will be deployed
+Current Status
+
+✅ Ubuntu Server installed
+ ✅ OpenSSH enabled
+ ✅ SSH key authentication configured
+ ✅ Windows SSH host alias configured
+ ✅ Docker installed
+ ✅ Docker permissions configured
+ ✅ Nginx Proxy Manager deployed
+ ✅ Pi-hole DNS integrated
+ ✅ Reverse proxy operational for Immich
+ ✅ Internal .lan hostname resolution working
