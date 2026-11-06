@@ -1,0 +1,285 @@
+Here's a GitHub-ready writeup of everything we accomplished.
+
+Homelab Network Segmentation and Server Zone Migration
+Overview
+
+Migrated core infrastructure services from the default LAN into a dedicated Server network and implemented a zero-trust inter-VLAN firewall policy.
+
+The primary objectives were:
+
+Isolate infrastructure services from user and IoT networks
+Implement default-deny inter-VLAN communication
+Restrict access to server resources to only required ports
+Maintain access to services through Nginx Proxy Manager
+Preserve DNS functionality through Pi-hole
+Update all infrastructure references to match the new addressing scheme
+Initial Environment
+
+Infrastructure running on Proxmox:
+
+Immich
+Nginx Proxy Manager (NPM)
+Wazuh
+Additional supporting services
+
+Network architecture initially consisted of:
+
+Internal LAN
+IoT VLAN
+Guest VLAN
+WireGuard VPN
+
+All services previously resided on the primary LAN.
+
+Created Dedicated Server Network
+
+A new Server network/VLAN was created to host infrastructure services.
+
+Services migrated into the new Server network:
+
+Immich
+Nginx Proxy Manager
+Wazuh
+Future infrastructure services
+
+Benefits:
+
+Infrastructure separated from endpoint devices
+Reduced attack surface
+Easier firewall management
+Clear security boundaries
+Implemented Zero-Trust Firewall Design
+Design Principles
+
+Default-deny model between networks.
+
+No VLAN was allowed to communicate with the Server zone unless an explicit allow rule existed.
+
+Block Policies
+
+Implemented bidirectional blocks:
+
+Plain Text
+Internal -> Server = Block
+Server -> Internal = Block
+ 
+IoT -> Server = Block
+Server -> IoT = Block
+ 
+Guest -> Server = Block
+Server -> Guest = Block
+ 
+Explicit Allow Rules
+
+Only required ports were opened from trusted networks to the Server zone.
+
+Examples:
+
+Plain Text
+HTTPS TCP 443
+SSH TCP 22
+Proxmox TCP 8006
+Immich TCP 2283
+Wazuh TCP 1514
+Wazuh TCP 1515
+DNS TCP/UDP 53
+
+Rules were configured with:
+
+Plain Text
+Auto Allow Return Traffic = Enabled
+
+This allowed:
+
+Plain Text
+Client -> Server
+
+while automatically permitting established return traffic.
+
+No broad "Allow All" rules were used.
+
+Firewall Learning
+
+A key lesson discovered during implementation:
+
+Return Traffic
+
+Because UniFi firewalls are stateful:
+
+Plain Text
+Internal -> Server Allow
+
+with
+
+Plain Text
+Auto Allow Return Traffic
+
+already permits:
+
+Plain Text
+Server -> Internal (response traffic)
+
+Therefore dedicated reverse allow rules are generally unnecessary.
+
+DNS Issue Discovered
+
+After segmentation:
+
+Symptoms:
+
+Plain Text
+Connected to IoT SSID
+Received IP address
+No Internet access
+
+Root cause:
+
+Plain Text
+IoT -> Pi-hole DNS traffic blocked
+
+Fix:
+
+Allowed DNS traffic:
+
+Plain Text
+TCP 53
+UDP 53
+
+to the Pi-hole server.
+
+After allowing DNS:
+
+Internet connectivity restored
+VLAN functionality verified
+Firewall architecture confirmed operational
+Migrated Server VMs
+
+Each server VM was moved into the Server network.
+
+VM addresses changed from the original LAN subnet into the new Server subnet.
+
+Updated:
+
+Static IP assignments
+VM networking
+Server documentation
+Infrastructure inventory
+Updated Nginx Proxy Manager
+
+After IP changes:
+
+Updated all NPM proxy hosts.
+
+Changed backend targets to the new Server VLAN addresses.
+
+Examples:
+
+Plain Text
+Old:
+Immich -> 192.168.x.x
+ 
+New:
+Immich -> Server VLAN IP
+
+Verified reverse proxy functionality after migration.
+
+Updated Pi-hole DNS Records
+
+Updated all local DNS overrides.
+
+Examples:
+
+Plain Text
+immich.domain.local
+wazuh.domain.local
+npm.domain.local
+
+now resolve to Server VLAN addresses.
+
+Verified proper name resolution after migration.
+
+Updated SSH Configuration
+
+Updated workstation SSH configuration.
+
+Modified:
+
+Plain Text
+~/.ssh/config
+
+to point host entries at new Server VLAN IP addresses.
+
+Examples:
+
+Plain Text
+Host immich
+Host wazuh
+Host npm
+
+All host aliases updated and verified.
+
+Validation Testing
+
+Verified:
+
+✅ Internal network can reach approved services
+
+✅ DNS functioning correctly
+
+✅ IoT devices receive Internet access
+
+✅ IoT devices cannot access protected infrastructure
+
+✅ Reverse proxy functioning
+
+✅ Updated DNS entries resolving correctly
+
+✅ Updated SSH aliases functioning
+
+✅ Inter-VLAN segmentation enforcing security policy
+
+Final Security Model
+Trusted Networks
+
+Allowed access to specific server services through explicit firewall rules.
+
+Plain Text
+Internal LAN
+WireGuard VPN
+Restricted Networks
+
+Blocked from infrastructure services.
+
+Plain Text
+IoT
+Guest
+Untrusted VLANs
+Server Zone
+
+Dedicated home for:
+
+Plain Text
+Proxmox
+Immich
+Nginx Proxy Manager
+Wazuh
+Future Infrastructure
+Security Philosophy
+Plain Text
+Default Deny
+Explicit Allow
+Stateful Return Traffic
+Infrastructure Isolation
+Least Privilege Access
+Outcome
+
+Successfully transitioned from a flat-network architecture to a segmented network design with:
+
+Dedicated Server network
+Zero-trust firewall model
+Infrastructure isolation
+Controlled inter-VLAN communication
+Updated DNS and proxy architecture
+Maintained service availability throughout migration
+
+This establishes a scalable foundation for future homelab growth while significantly improving network security and containment.
