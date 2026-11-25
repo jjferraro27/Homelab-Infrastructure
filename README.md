@@ -1,9 +1,26 @@
 
  
-# 🛡️ Enterprise-Inspired Homelab Infrastructure
+# 🛡️ Detection Engineering & Security Monitoring Lab
+
+This is a collection of projects designed to simulate real-world enterprise environments while developing practical skills in cybersecurity, networking, infrastructure, and security monitoring.
+
+## Network Map
+
+![Network Map](Docs/Network_Map.png)
 
 A multi-site homelab designed to simulate real-world enterprise network, security, monitoring, and infrastructure operations.
 
+## Environment Highlights
+
+- Multi-Site Architecture  
+- Site-to-Site WireGuard VPN  
+- VLAN Segmentation & Network Isolation  
+- Suricata Network IDS  
+- Wazuh SIEM & Endpoint Monitoring  
+- Centralized Logging & Threat Detection  
+- Proxmox Virtualization Platform  
+- Self-Hosted Infrastructure
+  
 The environment focuses on:
 
 - 🔒 Network Segmentation
@@ -13,8 +30,47 @@ The environment focuses on:
 - 📡 DNS Filtering & Traffic Visibility
 - 📈 Centralized Logging & Observability
 
----
 
+# Technology Stack
+
+## Networking
+- UniFi
+- WireGuard
+- VLAN Segmentation
+- Firewall Policies
+
+## Security
+- Wazuh
+- Suricata
+- SIEM
+- Log Analysis
+- Threat Detection
+
+## Infrastructure
+- Proxmox
+- Immich
+- Pi-hole
+- Nginx Proxy Manager
+---
+### Security Operations
+- Security Monitoring
+- Threat Detection
+- IDS Administration
+- Log Analysis
+- Detection Engineering
+
+### Networking
+- VLAN Design
+- Site-to-Site VPNs
+- Firewall Administration
+- Wireless Infrastructure
+
+### Systems Administration
+- Linux Administration
+- Proxmox Virtualization
+- Service Deployment
+- Infrastructure Documentation
+  
 # 🏗️ Infrastructure Overview
 
 ## Site A - Remote Location
@@ -50,8 +106,7 @@ The environment focuses on:
 | Dell OptiPlex | Suricata IDS Sensor |
 | Raspberry Pi
 
-## Network Map
-![Network Map](Docs/Network_Map.png)
+
 
 
 # Introduction
