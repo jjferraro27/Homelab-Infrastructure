@@ -9,31 +9,55 @@ Throughout each project, I document the problem, design decisions, implementatio
 
 Building this homelab has strengthened my family’s security by combining network segmentation, preventive controls, and improved visibility. More importantly, it has taught me to approach security as an iterative engineering discipline: identify a risk, research possible solutions, implement the appropriate control, validate the result, document the process, and improve the design as new needs emerge.
  
+# 🛡️ Enterprise-Inspired Homelab Infrastructure
 
-# Homelab-Infrastructure 
+A multi-site homelab designed to simulate real-world enterprise network, security, monitoring, and infrastructure operations.
 
-## Hardware
-- Dell Optiplex
-- Raspberry pi
-- Unifi Express 7
-- Unifi Unified Cloud Gateway
-- U7 Pro
-- 2x U7 Lite
-- Admin PC
+The environment focuses on:
 
-## Infrastructure
-### Site-to-Site VPN
-- Wireguard via Unifi controler
-### Raspberry Pi
-- Pihole for DNS filtering.
-- Suricata to enrich and categorize DNS data
-### Dell Optiplex
-- Nginx Reverse Proxy Manager and self-signed SSL
-- Wazuh EDR & SIEM
-- Netdata Cloud
-- Immich photo storage
-- intranet homepage
-  - fum page for my family to read which is updated with random stories by a local LLM.
+- 🔒 Network Segmentation
+- 🌐 Site-to-Site VPN Connectivity
+- 📊 Security Monitoring & Threat Detection
+- 🖥️ Virtualization & Self-Hosting
+- 📡 DNS Filtering & Traffic Visibility
+- 📈 Centralized Logging & Observability
+
+---
+
+# 🏗️ Infrastructure Overview
+
+## Site A - Remote Location
+
+### Hardware
+
+| Device | Purpose |
+|----------|----------|
+| UniFi Express 7 | Router & Firewall |
+| U7 Pro | Wireless Access Point |
+| Unmanaged Switch | Network Connectivity |
+
+### Networks
+
+| VLAN | Subnet | Purpose |
+|---------|---------|---------|
+| Trusted | 192.168.1.0/24 | Personal Devices |
+| Guest | 192.168.2.0/24 | Guest Access |
+| IoT | 192.168.3.0/24 | Smart Devices |
+| Work | 192.168.4.0/24 | Work Systems |
+
+---
+
+## Site B - Primary Homelab
+
+### Hardware
+
+| Device | Purpose |
+|----------|----------|
+| UniFi Cloud Gateway Ultra | Routing, Firewall, VPN |
+| UniFi Lite 8 PoE | VLAN-Aware Managed Switch |
+| Dell PowerEdge T430 | Proxmox Virtualization Host |
+| Dell OptiPlex | Suricata IDS Sensor |
+| Raspberry 
 
 ## Network Map
 ![Network Map](Docs/Network_Map.png)
