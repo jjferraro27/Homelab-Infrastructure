@@ -36,4 +36,4 @@ Building this homelab has strengthened my family’s security by combining netwo
   - fum page for my family to read which is updated with random stories by a local LLM.
 
 ## Network Map
-![Network Map](Docs/Network-Map-10.9.26.drawio.png)
+![Network Map](Docs/Network_Map.png)
