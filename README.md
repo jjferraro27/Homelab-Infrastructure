@@ -57,7 +57,7 @@ The environment focuses on:
 | UniFi Lite 8 PoE | VLAN-Aware Managed Switch |
 | Dell PowerEdge T430 | Proxmox Virtualization Host |
 | Dell OptiPlex | Suricata IDS Sensor |
-| Raspberry 
+| Raspberry Pi
 
 ## Network Map
 ![Network Map](Docs/Network_Map.png)
