@@ -99,33 +99,16 @@ Additional tool names are also included in the detection logic to maximize cover
 
 ---
 
-## Potential False Positives
-
-The following activities may legitimately trigger this rule:
-
-- IT administrators deploying remote support tools
-- Help desk personnel installing approved RMM software
-- Managed Service Provider (MSP) onboarding activities
-- Remote support software updates
-- Authorized vendor support sessions
-
-Organizations should maintain an allowlist of approved RMM solutions and investigate unexpected downloads, particularly on non-administrative workstations.
-
----
-
 ## Investigation Guidance
 
 When this alert is generated:
 
-1. Identify the user who initiated the download.
-2. Confirm whether the tool is approved within the environment.
-3. Determine the download source and URL.
-4. Review authentication logs for evidence of account compromise.
-5. Check for subsequent process execution of the downloaded file.
-6. Look for persistence mechanisms created after installation.
-7. Investigate outbound network connections associated with the tool.
+1. Identify the user who initiated the download and contact them.
+2. Determine the download source and URL.
+3. Check for subsequent process execution of the downloaded file.
+4. Look for persistence mechanisms created after installation.
+5. Investigate outbound network connections associated with the tool.
 
-Special attention should be given when the downloaded tool is not part of the organization's approved software inventory.
 
 ---
 
