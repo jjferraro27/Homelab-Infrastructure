@@ -19,7 +19,7 @@ Adversaries routinely leverage RMM software to:
 - Transfer files and execute commands remotely
 - Circumvent security controls by using trusted applications
 
-Detecting the initial download of these tools can provide an early indicator of compromise and enable security teams to investigate malicious activity before persistence is established.
+Detecting the initial download of these tools can provide an early indicator of compromise and enable me to investigate malicious activity before persistence is established.
 
 ---
 
