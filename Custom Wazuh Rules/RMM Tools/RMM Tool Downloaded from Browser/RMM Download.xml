@@ -1,0 +1,15 @@
+<group name="sysmon,windows,remote_access,">
+
+  <rule id="100503" level="14">
+    <if_sid>61613</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\(chrome|opera|msedge|firefox|brave|vivaldi|iexplore|iexplorer)\.exe$</field>
+    <field name="win.eventdata.targetFilename" type="pcre2">(?i)\.(exe|msi|zip|7z|rar)(:Zone\.Identifier)?$</field>
+    <field name="win.eventdata.targetFilename" type="pcre2">(?i)(Action1|AeroAdmin|Ammyy|AnyDesk|Atera|AteraAgent|ArcteraRC|AuvikAgent|Awesome-rat|ccme_sm|Chaos|ChromeRemoteDesktop|Connectwise|DameWareMiniRemoteControl|Dameware|Deploymenttools|eHorus|Fixme|FlawedAmmyy|friendspeak|Get2|getandgo|GetASRSettings|GoToAssist|Intelliadmin|ir_agent|klnagent|konea|kworking|LogMeIn|LTAService|LTCLient|LTSvcMon|MeshCentral|NAPClt|NetSupport|ngrok|NinjaRMM|NinjaRMMAgent|OCSAgent|PDQDeploy|PulsewayTrayApp|PulsewayService|BASupSrvc|BASupSrvcCnfg|Ramin|RealVNC|RemoteManipulatorSystem|RemoteUtilities|RemotePC|rustdesk|ScreenConnectClient|ScreenConnectClientService|ScreenConnectService|ScreenConnectWindowsClient|ScreenConnect|Splashtop|SupRemo|Syncro|Tacticalrmm|TakeControlRDViewer|Tanium|TigerVNC|TightVNC|tmate|UltraViewer|VNCClient|VNCConnect|WAPT|webexremote|winvnc|ZA_Connect|ZohoAssist|GoToMyPC|dwagent|dwservice|simplehelp|levelio|meshagent|tvnserver)</field>
+    <description>Browser downloaded a remote access / RMM tool installer or archive: $(win.eventdata.targetFilename)</description>
+    <mitre>
+      <id>T1219</id>
+      <id>T1105</id>
+    </mitre>
+  </rule>
+
+</group>
