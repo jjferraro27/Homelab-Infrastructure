@@ -124,10 +124,6 @@ The rule directly detects the acquisition of software commonly used by adversari
 **Justification:**  
 The detection identifies tools being transferred from an external source to a host through a web browser.
 
-### T1573 - Encrypted Channel (Potential Follow-On Activity)
-
-**Justification:**  
-Many RMM tools use encrypted communications channels to remotely manage systems and communicate with external infrastructure.
 
 ---
 
